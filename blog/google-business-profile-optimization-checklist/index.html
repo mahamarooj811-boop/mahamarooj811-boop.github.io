@@ -552,7 +552,7 @@
             <p>Tell me about your business and goal. I will reply with a clear first step.</p>
             <ol class="lead-steps">
               <li><b>Pick what you need.</b> Then fill in a few short details.</li>
-              <li><b>Choose WhatsApp or Instagram.</b> Your message opens ready to send.</li>
+              <li><b>Press Send on WhatsApp.</b> Your message is already typed. Instagram works too, with one quick paste.</li>
               <li><b>I reply with a clear next step.</b> No jargon, no pressure.</li>
             </ol>
           </div>
@@ -610,7 +610,19 @@
           </div>
           <div class="form-actions">
             <button class="btn btn-gold btn-wa" type="submit"><svg class="wa" aria-hidden="true"><use href="#i-wa"/></svg>Send on WhatsApp</button>
-            <button class="btn btn-outline btn-ig" type="button" data-ig><svg aria-hidden="true"><use href="#i-ig"/></svg>Send on Instagram</button>
+            <button class="btn btn-outline btn-ig" type="button" data-ig><svg aria-hidden="true"><use href="#i-ig"/></svg>Use Instagram instead</button>
+          </div>
+          <p class="send-note">WhatsApp opens with your message already typed. Instagram does not allow that, so I copy the message and you paste it in the chat.</p>
+          <div class="ig-next" hidden tabindex="-1" role="group" aria-label="Send your message on Instagram">
+            <b class="ig-title">Almost done. Paste your message on Instagram.</b>
+            <ol>
+              <li class="ig-one">Your message is copied.</li>
+              <li>Open my Instagram chat with the button below.</li>
+              <li>Paste it in the message box and press Send. On a phone, hold your finger on the box and tap Paste.</li>
+            </ol>
+            <textarea class="ig-text" rows="5" readonly aria-label="Your message" hidden></textarea>
+            <div class="ig-actions"><a class="btn btn-gold" href="https://ig.me/m/seospecialistmaham" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-ig"/></svg>Open Instagram chat</a>
+            <button class="btn btn-outline ig-again" type="button">Copy again</button></div>
           </div>
           </fieldset>
           <fieldset class="pane" data-pane="job" disabled hidden>

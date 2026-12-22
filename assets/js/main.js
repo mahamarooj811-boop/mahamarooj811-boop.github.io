@@ -8,7 +8,6 @@
 
   /* Lead forms: build one tidy message and send it on WhatsApp or Instagram */
   var WA = "https://wa.me/923017435675";
-  var IG = "https://ig.me/m/seospecialistmaham";
   function openLink(url) {
     var a = document.createElement("a");
     a.href = url; a.target = "_blank"; a.rel = "noopener";
@@ -27,7 +26,7 @@
       add("Name", "offer-name"); add("Company or website", "offer-link");
       lines.push("", "Offer:", val(form, "offer-text"));
     } else {
-      lines = ["NEW CLIENT", "Hi Maham, I would like help for my business.", ""];
+      lines = ["PROJECT INQUIRY", "Hi Maham, I would like help for my business.", ""];
       add("Name", "name"); add("Email", "email"); add("WhatsApp", "whatsapp"); add("Website", "website"); add("Service", "service");
       if (val(form, "service") === "Other") add("What I need", "other");
       lines.push("", "Message:", val(form, "message"));
@@ -85,18 +84,27 @@
         : "Thank you! Your message is ready in WhatsApp. Press Send there and I will reply soon.");
     });
 
-    var ig = form.querySelector("[data-ig]");
-    if (ig) ig.addEventListener("click", function () {
-      if (!form.reportValidity()) return;
-      if (isSpam(form)) { setStatus(form, "Thank you! Your message is ready."); return; }
-      var msg = buildMessage(form);
-      copyText(msg).then(function (ok) {
-        setStatus(form, ok
-          ? "Message copied. Paste it in the chat and press Send. Thank you, I will reply soon."
-          : "Please copy this message, paste it in the Instagram chat and press Send:\n\n" + msg);
+    /* Instagram has no way to receive a typed message: copy it first, show the steps, then open the chat */
+    var ig = form.querySelector("[data-ig]"), next = form.querySelector(".ig-next");
+    if (ig && next) {
+      var box = next.querySelector(".ig-text"), one = next.querySelector(".ig-one"), again = next.querySelector(".ig-again");
+      var copyNow = function () {
+        var msg = buildMessage(form);
+        return copyText(msg).then(function (ok) {
+          one.textContent = ok ? "Your message is copied." : "Select and copy your message from the box below.";
+          box.value = msg; box.hidden = ok;
+          return ok;
+        });
+      };
+      ig.addEventListener("click", function () {
+        if (!form.reportValidity()) return;
+        if (isSpam(form)) { setStatus(form, "Thank you! Your message is ready."); return; }
+        setStatus(form, "");
+        copyNow().then(function () { next.hidden = false; next.focus({ preventScroll: true }); next.scrollIntoView({ block: "nearest" }); });
       });
-      openLink(IG);
-    });
+      again.addEventListener("click", function () { copyNow().then(function (ok) { if (ok) { again.textContent = "Copied"; setTimeout(function () { again.textContent = "Copy again"; }, 1600); } }); });
+      form.addEventListener("input", function (e) { if (e.target !== box) next.hidden = true; });
+    }
   });
 
   /* Every WhatsApp button opens the form first. Without JavaScript the link goes straight to WhatsApp. */
