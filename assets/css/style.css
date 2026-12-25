@@ -1001,3 +1001,14 @@ svg use { --ext: 0; }
 .nda { max-width: none; font-weight: 700; color: var(--ink); }
 @media (min-width: 1100px) { .nda { white-space: nowrap; } }
 @media print { .read-list, .read-title { display: none; } }
+/* Visit counting: small question for visitors in the UK and Europe, and the choice on the privacy page */
+.consent { position: fixed; left: 16px; bottom: 16px; z-index: 60; width: min(400px, calc(100vw - 32px)); padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 18px; background: var(--white); box-shadow: var(--shadow); font-size: .92rem; line-height: 1.5; }
+.consent p { margin: 0 0 .7rem; color: var(--text); }
+.consent a { color: var(--rust); text-decoration: underline; }
+.consent-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+.consent-choice { margin: 1.2rem 0; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 16px; background: var(--tint); }
+.consent-choice p { margin: 0 0 .7rem; }
+.consent-choice .consent-btns { margin: 0; }
+.footer-bottom a { color: inherit; text-decoration: underline; }
+@media (max-width: 719px) { .consent { bottom: 84px; } }
+@media print { .consent { display: none; } }

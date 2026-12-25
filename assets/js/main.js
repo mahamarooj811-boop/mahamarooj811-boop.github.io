@@ -6,6 +6,60 @@
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var finePointer = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
+  /* Google Analytics: visits only, no advertising. Loads after a yes in the UK and Europe,
+     and stays off everywhere if the visitor said no (privacy page) or the browser asks for privacy. */
+  var GA = "G-JCCR205HXE", LIVE = "mahamarooj811-boop.github.io", CHOICE = "maham-analytics", gaOn = false;
+  function choice(v) {
+    try { if (v) localStorage.setItem(CHOICE, v); return localStorage.getItem(CHOICE) || ""; } catch (e) { return v || ""; }
+  }
+  function mustAsk() {
+    var z = "";
+    try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+    return !z || /^(Europe|Arctic)\/|^Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe|Faeroe)|^Asia\/(Nicosia|Famagusta)/.test(z);
+  }
+  function gtag() { window.dataLayer.push(arguments); }
+  function track(name, data) { if (gaOn) gtag("event", name, data || {}); }
+  function startCounting() {
+    window["ga-disable-" + GA] = false;
+    if (gaOn || location.hostname !== LIVE) return;
+    gaOn = true;
+    window.dataLayer = window.dataLayer || [];
+    gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "granted" });
+    gtag("js", new Date());
+    gtag("config", GA, { allow_google_signals: false, allow_ad_personalization_signals: false });
+    var s = document.createElement("script");
+    s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA;
+    document.head.appendChild(s);
+  }
+  function stopCounting() {
+    gaOn = false;
+    window["ga-disable-" + GA] = true;
+    ["_ga", "_ga_" + GA.slice(2)].forEach(function (n) { document.cookie = n + "=; Max-Age=0; path=/"; document.cookie = n + "=; Max-Age=0; path=/; domain=" + location.hostname; });
+  }
+  var gpc = navigator.globalPrivacyControl === true;
+  function allowed() { return choice() === "yes" || (choice() !== "no" && !gpc && !mustAsk()); }
+  if (allowed()) startCounting();
+  else if (!choice() && !gpc && location.pathname !== "/privacy/") {
+    var ask = document.createElement("div");
+    ask.className = "consent"; ask.setAttribute("role", "region"); ask.setAttribute("aria-label", "Visit counting");
+    ask.innerHTML = '<p>May I count your visit with Google Analytics? It shows me which pages are useful. No advertising. <a href="/privacy/">Details</a></p><div class="consent-btns"><button class="btn btn-outline btn-sm" type="button" data-consent="yes">Yes, that is fine</button><button class="btn btn-outline btn-sm" type="button" data-consent="no">No, thanks</button></div>';
+    document.body.appendChild(ask);
+  }
+  function showChoice() {
+    var el = document.querySelector("[data-consent-state]");
+    if (el) el.textContent = allowed() ? "your visits are counted." : "your visits are not counted.";
+  }
+  showChoice();
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-consent]") : null;
+    if (!b) return;
+    var v = b.getAttribute("data-consent");
+    choice(v);
+    if (v === "yes") startCounting(); else stopCounting();
+    if (ask) ask.remove();
+    showChoice();
+  });
+
   /* Lead forms: build one tidy message and send it on WhatsApp or Instagram */
   var WA = "https://wa.me/923017435675";
   function openLink(url) {
@@ -79,6 +133,8 @@
       if (!form.reportValidity()) return;
       if (isSpam(form)) { setStatus(form, "Thank you! Your message is ready."); return; }
       openLink(WA + "?text=" + encodeURIComponent(buildMessage(form)));
+      /* Only the kind of request is counted, never what the visitor typed */
+      track("generate_lead", { method: "whatsapp", request: form.getAttribute("data-need") || "business", service: val(form, "service") });
       setStatus(form, form.getAttribute("data-need") === "job"
         ? "Thank you! Your message is ready in WhatsApp. Press Send there, then attach your CV in the same chat."
         : "Thank you! Your message is ready in WhatsApp. Press Send there and I will reply soon.");
@@ -100,6 +156,7 @@
         if (!form.reportValidity()) return;
         if (isSpam(form)) { setStatus(form, "Thank you! Your message is ready."); return; }
         setStatus(form, "");
+        track("generate_lead", { method: "instagram", request: form.getAttribute("data-need") || "business", service: val(form, "service") });
         copyNow().then(function () { next.hidden = false; next.focus({ preventScroll: true }); next.scrollIntoView({ block: "nearest" }); });
       });
       again.addEventListener("click", function () { copyNow().then(function (ok) { if (ok) { again.textContent = "Copied"; setTimeout(function () { again.textContent = "Copy again"; }, 1600); } }); });
